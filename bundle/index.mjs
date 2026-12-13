@@ -6,6 +6,7 @@ import { randomUUID, timingSafeEqual, createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { EventEmitter } from 'node:events';
 import { assertSupportedVersion, assertHostCapabilities } from './compatibility.mjs';
+import { quotaForModels } from './quota.mjs';
 
 const BRIDGE_VERSION = JSON.parse(fs.readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version;
 export const PROTOCOL = 2;
@@ -297,7 +298,11 @@ async function activate(ctx, stateDir, mode) {
   };
   const methods = {
     doctor: async () => ({ protocolVersion: PROTOCOL, bridgeVersion: BRIDGE_VERSION, dshVersion: manifest.version, mode, pid: process.pid, instanceId,
-      profile: ctx.profileContext.name, navigationAck, capabilities: ['presets', 'resume', 'session-model', 'permissions', 'events', 'cancel', 'concurrent-sessions', ...(mode === 'desktop' ? ['desktop-navigation'] : [])] }),
+      profile: ctx.profileContext.name, navigationAck, capabilities: ['quota', 'presets', 'resume', 'session-model', 'permissions', 'events', 'cancel', 'concurrent-sessions', ...(mode === 'desktop' ? ['desktop-navigation'] : [])] }),
+    quota: async () => {
+      try { return quotaForModels(await controller.modelCatalog()); }
+      catch { throw Object.assign(new Error('DSH billing modes unavailable'), { code: 'dsh/quota-unavailable' }); }
+    },
     catalog: async () => ({ presets: await ctx.agentPresets.remoteExportList(), models: await controller.modelCatalog(),
       permissions: ctx.permissionPresets.catalog(), workspaces: ctx.workspaceRegistry.list().map(item => ({ workspaceId: item.id, path: item.path, title: item.title })) }),
     sessions: async params => {

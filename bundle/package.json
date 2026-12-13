@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-bridge",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "description": "Lets local agents start, resume, watch and cancel DSH sessions through an authenticated named pipe",

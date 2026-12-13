@@ -96,6 +96,11 @@ try {
   const firstHost = await boot();
   assert.equal(firstHost.dshVersion, runtime.version);
   assert.equal(firstHost.protocolVersion, 2);
+  assert.ok(firstHost.capabilities.includes('quota'));
+  const quota = await call('quota');
+  assert.equal(quota.mode, 'unknown');
+  assert.deepEqual(quota.groups, []);
+  assert.equal(quota.modelModes['bridge-test/fake'], 'unknown');
   const prepared = await call('prepare', { model: { provider: 'bridge-test', model: 'fake' } });
   assert.equal(prepared.effective.model.provider, 'bridge-test');
   const first = await call('start', { requestId: 'acceptance-first', sessionId: prepared.sessionId, prompt: 'Local fake model only' });
@@ -114,7 +119,7 @@ try {
   assert.equal(secondResult.sessionId, firstResult.sessionId); assert.equal(secondResult.result, firstResult.result);
   assert.deepEqual(secondResult.actualModel, firstResult.actualModel);
   console.log(JSON.stringify({ passed: true, dshVersion: runtime.version, buildCommit: runtime.buildCommit, bridgeVersion: firstHost.bridgeVersion,
-    checks: ['real Host startup', 'new session', 'fake model completion', 'Host restart', 'cold exact-session resume', 'model/preset/permission preservation', 'second turn completion'], externalModelRequests: 0 }, null, 2));
+    checks: ['real Host startup', 'quota modes', 'new session', 'fake model completion', 'Host restart', 'cold exact-session resume', 'model/preset/permission preservation', 'second turn completion'], externalModelRequests: 0 }, null, 2));
 } catch (error) {
   console.error(output); throw error;
 } finally {

@@ -29,6 +29,8 @@ const { root } = JSON.parse(fs.readFileSync(path.join(state, 'install.json'), 'u
 const { connect } = await import(pathToFileURL(path.join(root, 'lib/client.mjs')).href);
 
 const dsh = connect();
+// Read-only. No model turn or raw account response.
+const quota = await dsh.call('headless', 'quota');
 const job = await dsh.call('headless', 'start', { client: 'my-agent', requestId: 'task-1', prompt: 'Summarize README.md', workspace: 'D:\\Project' });
 ```
 
