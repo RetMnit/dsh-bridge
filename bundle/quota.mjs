@@ -1,7 +1,6 @@
 // The Host exposes provider identity, not a verified balance or reset schedule.
 function modeFor(provider) {
-  if (provider === 'deepseek-official') return 'api';
-  if (provider === 'deepseek-account') return 'account';
+  if (provider === 'deepseek-official' || provider === 'deepseek-account') return 'api';
   return 'unknown';
 }
 

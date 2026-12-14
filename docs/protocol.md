@@ -34,7 +34,7 @@ Job methods take `client`, a short lowercase name of the caller (`codex`, `agent
 | Method | Params | Result |
 | --- | --- | --- |
 | `doctor` | — | `{ protocolVersion, bridgeVersion, dshVersion, mode, pid, instanceId, profile, capabilities }` |
-| `quota` | — | `{ mode, groups: [], modelModes }`. `mode` describes the default provider. `modelModes` maps each `provider/model` from the Host to `api` (DeepSeek official API), `account` (DeepSeek login), or `unknown`. No balance or reset time is inferred. Advertised in `doctor.capabilities`. |
+| `quota` | — | `{ mode, groups: [], modelModes }`. `mode` describes the default provider. `modelModes` maps each `provider/model` from the Host to `api` (DeepSeek API key or account pay-as-you-go billing) or `unknown`. No balance or reset time is inferred. Advertised in `doctor.capabilities`. |
 | `catalog` | — | `{ presets: { presets: [{ id, name?, description?, isDefault }] }, models: { default, groups: [{ id, name, models: [{ id, name, reasoning: { efforts, defaultEffort } }] }] }, permissions: { options, defaultPreset }, workspaces }` (DSH's own shapes) |
 | `sessions` | `workspace?`, `query?`, `limit?` | `[{ sessionId, title, cwd, preset, running, blank, updatedAt }]` from this Host's store |
 | `start` | `client`, `requestId`, `prompt`, `title?`, `meta?` (≤ 4 KB object kept on the job), and either `sessionId` (continue that session) or `workspace?`, `preset?`, `model? { provider, model, reasoningEffort? }`, `permission?` | job; a new session uses DSH's default preset and the bridge's default workspace and permission for what is left out |
