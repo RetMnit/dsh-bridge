@@ -66,7 +66,7 @@ if (!fs.existsSync(path.join(workerDir, 'package.json'))) {
 {
   const quote = value => JSON.stringify(value.replaceAll('\\', '/'));
   fs.writeFileSync(path.join(workerDir, 'cordis.patch.yml'), [
-    '- id: web-runtime', '  config:', '    openBrowser: false', '    printUrl: false', '    surfaceContext: false', '    trustedHosts: []',
+    '- id: web-runtime', '  config:', '    openBrowser: false', '    printUrl: false', '    surfaceContext: false',
     '- id: hmr', '  disabled: true', '- id: session-title-llm', '  disabled: true',
     '- id: session-log-deepseek', '  disabled: true', '- id: session-persistence-jsonl', '  config:', '    root: ' + quote(path.join(STATE, 'sessions')),
     '- id: storage-json', '  config:', '    root: ' + quote(path.join(STATE, 'storages')),

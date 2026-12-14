@@ -4,10 +4,10 @@ import { createHash } from 'node:crypto';
 export const compatibilityPolicy = JSON.parse(fs.readFileSync(new URL('./compatibility.json', import.meta.url), 'utf8'));
 
 export function assertSupportedVersion(version) {
-  // Current adapter covers 0.2.1 rc.1 onward within 0.2.x. Later major/minor
+  // Current adapter covers 0.3.0 rc.2 onward within 0.3.x. Later major/minor
   // versions need a new adapter; prerelease rc numbers are not exact pins.
-  const match = typeof version === 'string' && /^0\.2\.(\d+)(?:-rc\.(\d+))?(?:\+[0-9A-Za-z.-]+)?$/.exec(version);
-  if (!match || Number(match[1]) < 1 || (match[2] !== undefined && Number(match[2]) < 1)) {
+  const match = typeof version === 'string' && /^0\.3\.(\d+)(?:-rc\.(\d+))?(?:\+[0-9A-Za-z.-]+)?$/.exec(version);
+  if (!match || (Number(match[1]) === 0 && match[2] !== undefined && Number(match[2]) < 2) || (match[2] !== undefined && Number(match[2]) < 1)) {
     throw new Error('Unsupported DSH installation: ' + version + '; adapter supports ' + compatibilityPolicy.range);
   }
 }
@@ -36,8 +36,9 @@ export function assertHostCapabilities(ctx) {
   const required = {
     '': ['effect', 'on', 'get'],
     agents: ['get', 'list'], sessions: ['flush'], sessionQuery: ['observeSession'], sessionProjections: ['onChanged'],
-    sessionController: ['create', 'prompt', 'cancel', 'rename', 'list', 'modelCatalog'],
-    'sessionController.agents': ['selectionFor', 'selectForNextRequest', 'resolveAgent'],
+    sessionController: ['create', 'prompt', 'cancel', 'rename', 'list'],
+    modelController: ['catalog'],
+    'sessionController.agents': ['resolveAgent'],
     agentPresets: ['resolve', 'composedPreset', 'serviceFor', 'remoteExportList'],
     permissionPresets: ['current', 'set', 'catalog'], workspaceRegistry: ['create', 'list'],
     llm: ['resolveCallConfig'], 'connection.fetch': ['register'],

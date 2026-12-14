@@ -6,7 +6,7 @@ It is a DSH bundle with an authenticated named-pipe protocol, plus a Node client
 
 ## Install
 
-Needs Windows, Node.js 22+ and DSH Desktop of a supported version (`bundle/compatibility.json`); `dsh.cmd` on `PATH`, or `DSH_INSTALL_DIR`. Set up your own DSH login and presets first.
+Needs Windows, Node.js 22+ and DSH Desktop of a supported version (`bundle/compatibility.json`); discovered from `PATH`, standard Windows install paths, the Uninstall registry, or `DSH_INSTALL_DIR`. Set up your own DSH login first.
 
 ```bash
 git clone https://github.com/RetMnit/dsh-bridge.git

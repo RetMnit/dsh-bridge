@@ -52,7 +52,7 @@ write(path.join(profile, 'package.json'), { name: 'dsh-profile-bridge-acceptance
   dsh: { profile: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', ...Object.keys(dependencies)] } } });
 write(path.join(profile, 'cordis.yml'), '[]\n');
 write(path.join(profile, 'cordis.patch.yml'), [
-  '- id: web-runtime', '  config:', '    openBrowser: false', '    printUrl: false', '    surfaceContext: false', '    trustedHosts: []',
+  '- id: web-runtime', '  config:', '    openBrowser: false', '    printUrl: false', '    surfaceContext: false',
   ...['hmr', 'session-title-llm', 'session-log-deepseek'].flatMap(id => ['- id: ' + id, '  disabled: true']),
   '- id: agent-default-model', '  config:', '    provider: bridge-test', '    model: fake', ''
 ].join('\n'));
@@ -101,12 +101,18 @@ try {
   assert.equal(quota.mode, 'unknown');
   assert.deepEqual(quota.groups, []);
   assert.equal(quota.modelModes['bridge-test/fake'], 'unknown');
+  const catalog = await call('catalog');
+  assert.ok(catalog.models?.groups?.some(group => group.id === 'bridge-test'));
+  assert.ok(Array.isArray(catalog.presets?.presets));
   const prepared = await call('prepare', { model: { provider: 'bridge-test', model: 'fake' } });
   assert.equal(prepared.effective.model.provider, 'bridge-test');
+  assert.ok(Array.isArray(prepared.effective.tools) && prepared.effective.tools.length > 0);
   const first = await call('start', { requestId: 'acceptance-first', sessionId: prepared.sessionId, prompt: 'Local fake model only' });
   const firstResult = await settled(first.jobId);
   assert.equal(firstResult.status, 'completed', JSON.stringify(firstResult.error));
   assert.equal(firstResult.result, '本地假模型验收成功');
+  const listed = await call('sessions', { workspace });
+  assert.ok(listed.some(item => item.sessionId === prepared.sessionId && item.preset === prepared.effective.preset));
   await stop();
   const secondHost = await boot();
   assert.notEqual(secondHost.instanceId, firstHost.instanceId);

@@ -1,6 +1,6 @@
 {
   "name": "@retmnit/dsh-bridge",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "description": "DSH (DeepSeek Harness) bridge for local agents: a DSH bundle with an authenticated named-pipe protocol, and a Node client.",

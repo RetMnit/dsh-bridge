@@ -12,7 +12,7 @@ const BRIDGE_VERSION = JSON.parse(fs.readFileSync(new URL('./package.json', impo
 export const PROTOCOL = 2;
 
 export const name = 'dsh-bridge';
-export const inject = ['agents', 'sessions', 'sessionController', 'sessionQuery', 'sessionProjections',
+export const inject = ['agents', 'sessions', 'sessionController', 'modelController', 'sessionQuery', 'sessionProjections',
   'agentPresets', 'agentDefaultModel', 'permissionPresets', 'workspaceRegistry', 'llm', 'connection'];
 const terminal = new Set(['completed', 'failed', 'cancelled', 'interrupted']);
 const now = () => new Date().toISOString();
@@ -129,8 +129,8 @@ async function activate(ctx, stateDir, mode) {
       workspace: agent.session.header.cwd,
       preset: ctx.agentPresets.composedPreset(agent.ctx) ?? agent.session.header.agentPreset,
       permission: ctx.permissionPresets.current(agent.session),
-      model: controller.agents.selectionFor(agent).current,
-      tools: tools?.schemas(agent).map(tool => tool.name) ?? [],
+      model: agent.model.current(),
+      tools: tools?.getAll(agent).map(tool => tool.name) ?? [],
     };
   };
   const descendants = rootId => {
@@ -176,12 +176,13 @@ async function activate(ctx, stateDir, mode) {
       agent = ctx.agents.get(sessionId);
     }
     if (!agent) throw new Error('Created agent was not published');
+    if (typeof agent.model?.current !== 'function' || typeof agent.model?.select !== 'function') throw new Error('Missing DSH agent.model capability');
     if (params.model) {
       const provider = string(params.model.provider, 'model.provider');
       const model = string(params.model.model, 'model.model');
       const selected = await ctx.llm.resolveCallConfig({ provider, model,
         ...(params.model.reasoningEffort === undefined ? {} : { reasoningEffort: params.model.reasoningEffort }) });
-      controller.agents.selectForNextRequest(agent, { provider: selected.provider, model: selected.model,
+      agent.model.select({ provider: selected.provider, model: selected.model,
         ...(selected.reasoningEffort === undefined ? {} : { reasoningEffort: selected.reasoningEffort }) });
     }
     if (!existing || params.permission) ctx.permissionPresets.set(agent.session, params.permission ?? settings.defaults.permission);
@@ -300,10 +301,10 @@ async function activate(ctx, stateDir, mode) {
     doctor: async () => ({ protocolVersion: PROTOCOL, bridgeVersion: BRIDGE_VERSION, dshVersion: manifest.version, mode, pid: process.pid, instanceId,
       profile: ctx.profileContext.name, navigationAck, capabilities: ['quota', 'presets', 'resume', 'session-model', 'permissions', 'events', 'cancel', 'concurrent-sessions', ...(mode === 'desktop' ? ['desktop-navigation'] : [])] }),
     quota: async () => {
-      try { return quotaForModels(await controller.modelCatalog()); }
+      try { return quotaForModels(await ctx.modelController.catalog()); }
       catch { throw Object.assign(new Error('DSH billing modes unavailable'), { code: 'dsh/quota-unavailable' }); }
     },
-    catalog: async () => ({ presets: await ctx.agentPresets.remoteExportList(), models: await controller.modelCatalog(),
+    catalog: async () => ({ presets: await ctx.agentPresets.remoteExportList(), models: await ctx.modelController.catalog(),
       permissions: ctx.permissionPresets.catalog(), workspaces: ctx.workspaceRegistry.list().map(item => ({ workspaceId: item.id, path: item.path, title: item.title })) }),
     sessions: async params => {
       const { items } = await controller.list({}, new AbortController().signal);
